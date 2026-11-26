@@ -395,13 +395,6 @@ p {
 
 /* Camino: un solo recorrido, de arriba hacia abajo, con secciones por capacidad */
 
-.camino-zoom {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--esp-2);
-}
-
 .camino {
   overflow-x: auto;
   margin: 0 calc(var(--esp-4) * -1);
@@ -434,7 +427,7 @@ p {
 
 .camino-seccion__lienzo {
   position: relative;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .camino__ramas {
@@ -455,22 +448,33 @@ p {
   stroke-dasharray: none;
 }
 
-/* Encabezado de unidad: estilo Duolingo, en marrón, con los chips de dominio. */
+/* Encabezado de unidad: estilo Duolingo, en marrón, con los chips de dominio. Alto fijo
+   (ver ALTO_ENCABEZADO en Camino.tsx): dos líneas, títulos y chips, sin que el contenido
+   lo empuje más allá de lo que el layout reservó para los nodos de abajo. */
 .camino-unidad__encabezado {
   position: absolute;
   left: 0;
   right: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-2);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--esp-1);
   padding: var(--esp-2) var(--esp-3);
   background: var(--marron);
   color: var(--marron-texto);
   border: var(--trazo) solid var(--marron);
+  overflow: hidden;
+}
+
+.camino-unidad__titulos {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  overflow: hidden;
 }
 
 .camino-unidad__numero {
+  flex: none;
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-rotulo);
   text-transform: uppercase;
@@ -480,6 +484,15 @@ p {
 .camino-unidad__titulo {
   font-family: var(--fuente-titulo);
   font-size: var(--texto-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.camino-unidad__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
 }
 
 .camino-unidad__chip {
@@ -506,17 +519,30 @@ p {
 }
 
 .camino-nodo__marca {
+  position: relative;
   width: 3.25rem;
   height: 3.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radio-redondo);
-  border: var(--trazo-fuerte) solid var(--color-dominio, var(--borde));
+  border: var(--trazo-fuerte) solid var(--borde);
   background: var(--superficie);
   font-family: var(--fuente-titulo);
   font-size: var(--texto-sm);
   color: var(--texto-suave);
+}
+
+/* Punto de color del dominio: no se pisa con el color de estado (logrado/disponible/bloqueado). */
+.camino-nodo__dominio {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: var(--radio-redondo);
+  background: var(--color-dominio, var(--borde));
+  border: var(--trazo) solid var(--superficie);
 }
 
 .camino-nodo__titulo {
@@ -529,9 +555,10 @@ p {
   overflow: hidden;
 }
 
+/* Va debajo del título: arriba de la marca pisaría el encabezado de la unidad o la fila anterior. */
 .camino-nodo__empieza {
   position: absolute;
-  top: -1.4rem;
+  bottom: -1.1rem;
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-rotulo);
   text-transform: uppercase;

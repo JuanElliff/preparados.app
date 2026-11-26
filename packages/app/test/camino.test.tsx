@@ -67,23 +67,27 @@ describe("camino", () => {
     expect(encabezado.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("tiene botones de zoom accesibles, con tope en 50% y 150%", async () => {
+  it("el zoom se hace con un pellizco de dos dedos, sin controles visibles, con tope entre 50% y 150%", async () => {
     globalThis.location.hash = "#/camino";
     await montar();
     await screen.findByRole("heading", { name: "Camino" });
-    const acercar = screen.getByRole("button", { name: "Acercar" });
-    const alejar = screen.getByRole("button", { name: "Alejar" });
-    const restablecer = screen.getByRole("button", { name: "Restablecer el zoom" });
-    expect(restablecer.textContent).toBe("100%");
 
-    for (let i = 0; i < 10; i++) fireEvent.click(acercar);
-    expect(restablecer.textContent).toBe("150%");
+    // Sin botones ni porcentaje: el zoom es solo gestual.
+    expect(screen.queryByRole("button", { name: /Acercar|Alejar|zoom/i })).toBeNull();
 
-    for (let i = 0; i < 20; i++) fireEvent.click(alejar);
-    expect(restablecer.textContent).toBe("50%");
+    const area = document.querySelector(".camino") as HTMLElement;
+    const lienzo = document.querySelector(".camino__zoom-lienzo") as HTMLElement;
+    expect(lienzo.style.transform).toBe("scale(1)");
 
-    fireEvent.click(restablecer);
-    expect(restablecer.textContent).toBe("100%");
+    const toques = (x: number) => ({ touches: [{ clientX: 0, clientY: 0 }, { clientX: x, clientY: 0 }] });
+
+    fireEvent.touchStart(area, toques(100));
+    fireEvent.touchMove(area, toques(1000));
+    expect(lienzo.style.transform).toBe("scale(1.5)");
+
+    fireEvent.touchStart(area, toques(100));
+    fireEvent.touchMove(area, toques(1));
+    expect(lienzo.style.transform).toBe("scale(0.5)");
   });
 
   it("tocar un nodo abre el detalle del logro", async () => {

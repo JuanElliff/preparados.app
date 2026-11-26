@@ -8,12 +8,12 @@ import { irA, rutaDeLogro } from "../rutas";
 /** Tamaño de la grilla, en px. El layout trabaja en slots y filas; acá se vuelven píxeles. */
 const ANCHO_SLOT = 104;
 const ALTO_FILA = 124;
-const ALTO_ENCABEZADO = 56;
+/** Alto fijo del encabezado de unidad: dos líneas (número + título, chips) más padding. */
+const ALTO_ENCABEZADO = 76;
 
 const CLAVE_PLEGADAS = "preparados:camino:plegadas";
-const CLAVE_ZOOM_MIN = 0.5;
-const CLAVE_ZOOM_MAX = 1.5;
-const PASO_ZOOM = 0.1;
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 1.5;
 
 const xDeSlot = (slot: 0 | 1 | 2) => slot * ANCHO_SLOT + ANCHO_SLOT / 2;
 
@@ -136,25 +136,13 @@ export function Camino() {
     if (e.touches.length !== 2 || !distanciaInicial) return;
     e.preventDefault();
     const factor = distanciaEntre(e.touches) / distanciaInicial;
-    setZoom(Math.min(CLAVE_ZOOM_MAX, Math.max(CLAVE_ZOOM_MIN, zoomInicial * factor)));
+    setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomInicial * factor)));
   };
 
   return (
     <section className="seccion">
       <h1>Camino</h1>
       <p className="por-ahora">Las habilidades de todos los dominios. El equipo se registra en Inventario.</p>
-
-      <div className="camino-zoom" role="group" aria-label="Zoom del camino">
-        <button type="button" className="boton" aria-label="Alejar" onClick={() => setZoom((z) => Math.max(CLAVE_ZOOM_MIN, z - PASO_ZOOM))}>
-          −
-        </button>
-        <button type="button" className="boton" aria-label="Restablecer el zoom" onClick={() => setZoom(1)}>
-          {Math.round(zoom * 100)}%
-        </button>
-        <button type="button" className="boton" aria-label="Acercar" onClick={() => setZoom((z) => Math.min(CLAVE_ZOOM_MAX, z + PASO_ZOOM))}>
-          +
-        </button>
-      </div>
 
       <div className="camino" onTouchStart={alTocar} onTouchMove={alMoverToque}>
         <div className="camino__zoom-lienzo" style={{ transform: `scale(${zoom})` }}>
@@ -205,11 +193,13 @@ export function Camino() {
                       <div
                         key={u.id}
                         className="camino-unidad__encabezado"
-                        style={{ top: (nodosYDeUnidad.get(u.id) ?? 0) - ALTO_ENCABEZADO }}
+                        style={{ top: (nodosYDeUnidad.get(u.id) ?? 0) - ALTO_ENCABEZADO, height: ALTO_ENCABEZADO }}
                       >
-                        <span className="camino-unidad__numero">Unidad {u.numero}</span>
-                        <span className="camino-unidad__titulo">{u.titulo}</span>
-                        <span className="fila">
+                        <div className="camino-unidad__titulos">
+                          <span className="camino-unidad__numero">Unidad {u.numero}</span>
+                          <span className="camino-unidad__titulo">{u.titulo}</span>
+                        </div>
+                        <div className="camino-unidad__chips">
                           {u.dominios.map((d) => (
                             <span
                               key={d}
@@ -219,7 +209,7 @@ export function Camino() {
                               {nombreDominio(d)}
                             </span>
                           ))}
-                        </span>
+                        </div>
                       </div>
                     ))}
 
@@ -244,11 +234,12 @@ export function Camino() {
                           aria-label={`${n.logro.titulo}. ${nombreDominio(n.logro.dominio)}, ${NOMBRE_ESTADO[estadoLogro]}.`}
                           onClick={() => irA(rutaDeLogro(n.logro.id))}
                         >
-                          {esElProximo && <span className="camino-nodo__empieza" aria-hidden="true">Empezá</span>}
                           <span className="camino-nodo__marca" aria-hidden="true">
                             {estadoLogro === "logrado" ? "✓" : estadoLogro === "bloqueado" ? <IconoCandado /> : xp}
+                            <span className="camino-nodo__dominio" aria-hidden="true" />
                           </span>
                           <span className="camino-nodo__titulo">{n.logro.titulo}</span>
+                          {esElProximo && <span className="camino-nodo__empieza" aria-hidden="true">Empezá</span>}
                         </button>
                       );
                     })}
