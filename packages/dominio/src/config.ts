@@ -5,8 +5,13 @@ import type { MetodoVerificacion } from "./tipos";
  * y se calibran cuando estén los logros reales.
  */
 export interface Config {
-  /** XP base por profundidad en el árbol. Índice 0 = profundidad 1. Más profundo que la tabla = último valor. */
+  /**
+   * XP base por profundidad, para un logro sin dificultad/utilidad ni xpBase (regla de respaldo).
+   * Índice 0 = profundidad 1. Más profundo que la tabla = último valor.
+   */
   xpPorProfundidad: number[];
+  /** XP base = xpBaseDificultad × (dificultad + utilidad), cuando el logro tiene las dos. */
+  xpBaseDificultad: number;
   /** XP de un logro de equipo = este ratio × XP de una habilidad de igual profundidad. */
   ratioEquipo: number;
   /**
@@ -25,6 +30,7 @@ export interface Config {
 
 export const CONFIG_POR_DEFECTO: Config = {
   xpPorProfundidad: [10, 25, 50, 100],
+  xpBaseDificultad: 10,
   ratioEquipo: 0.25,
   topeEquipo: { ratio: 0.25, base: "catalogo" },
   multiplicadores: {

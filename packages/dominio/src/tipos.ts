@@ -7,6 +7,8 @@ export type EntornoId = string;
 export type EscenarioId = string;
 export type CuestionarioId = string;
 export type EntradaBibliotecaId = string;
+export type CapacidadId = string;
+export type UnidadId = string;
 
 /** Fecha ISO "YYYY-MM-DD". */
 export type FechaISO = string;
@@ -25,9 +27,25 @@ export type PesosPorDominio = Record<DominioId, number>;
 
 // ---------- Catálogo ----------
 
+/** Agrupa dominios en las secciones del camino. Ids permanentes: sustento, abrigo-energia, cuidado, orientacion. */
+export interface Capacidad {
+  id: CapacidadId;
+  nombre: string;
+  orden: number;
+}
+
 export interface Dominio {
   id: DominioId;
   nombre: string;
+  orden: number;
+  capacidad: CapacidadId;
+}
+
+/** Grupo de 2 o 3 logros del camino, con encabezado propio. Las define el catálogo, no se arman solas. */
+export interface Unidad {
+  id: UnidadId;
+  capacidad: CapacidadId;
+  titulo: string;
   orden: number;
 }
 
@@ -42,10 +60,18 @@ export interface Logro {
   tipo: TipoLogro;
   titulo: string;
   descripcion: string;
-  /** 1 = raíz del árbol. Define el XP base salvo que se indique xpBase. */
-  profundidad: number;
-  /** Opcional: reemplaza el XP base que sale de la profundidad. */
+  /**
+   * 1 = raíz del árbol. Define el XP base si el logro no tiene dificultad y utilidad.
+   * El layout del camino ya no la usa (eso lo define la unidad): queda como regla de XP de respaldo.
+   */
+  profundidad?: number;
+  /** Van juntas. Si están, definen el XP base: xpBaseDificultad × (dificultad + utilidad). */
+  dificultad?: 1 | 2 | 3;
+  utilidad?: 1 | 2 | 3;
+  /** Opcional: reemplaza el XP base que sale de dificultad/utilidad o de la profundidad. */
   xpBase?: number;
+  /** Unidad del camino a la que pertenece. Solo tiene sentido para logros de habilidad. */
+  unidad?: UnidadId;
   prerrequisitos: LogroId[];
   /**
    * Equipo: el logro se cumple solo cuando el inventario tiene estos items.
@@ -111,7 +137,9 @@ export interface EntradaBiblioteca {
 
 export interface Catalogo {
   version: string;
+  capacidades: Capacidad[];
   dominios: Dominio[];
+  unidades: Unidad[];
   logros: Logro[];
   items: Item[];
   entornos: Entorno[];

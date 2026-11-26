@@ -18,8 +18,10 @@ describe("compilarCatalogo", () => {
     const { catalogo, errores } = compilarCatalogo(CONTENIDO);
     expect(errores).toEqual([]);
     expect(catalogo.dominios.map((d) => d.id)).toEqual(["agua", "comida", "salud"]);
-    expect(catalogo.logros).toHaveLength(10);
+    expect(catalogo.logros).toHaveLength(11);
     expect(catalogo.biblioteca).toHaveLength(3);
+    expect(catalogo.capacidades.map((c) => c.id)).toEqual(["sustento", "abrigo-energia", "cuidado", "orientacion"]);
+    expect(catalogo.unidades).toHaveLength(4);
   });
 
   it("arma el cuestionario con id q-<logro>", () => {
@@ -87,5 +89,25 @@ describe("compilarCatalogo", () => {
     const ruta = join(dir, "logros/agua/agua-lluvia.md");
     writeFileSync(ruta, readFileSync(ruta, "utf8").replace("- agua-potabilizar", "- agua-inexistente"));
     expect(compilarCatalogo(dir).errores.join("\n")).toMatch(/prerrequisito inexistente agua-inexistente/);
+  });
+
+  it("lee unidad, dificultad y utilidad; dificultad sin utilidad es un error", () => {
+    const { catalogo } = compilarCatalogo(CONTENIDO);
+    const l = catalogo.logros.find((l) => l.id === "agua-potabilizar");
+    expect(l?.unidad).toBe("sustento-fundamentos");
+    expect(l?.dificultad).toBe(1);
+    expect(l?.utilidad).toBe(3);
+
+    const dir = copia();
+    const ruta = join(dir, "logros/agua/agua-lluvia.md");
+    writeFileSync(ruta, readFileSync(ruta, "utf8").replace("utilidad: 2\n", ""));
+    expect(compilarCatalogo(dir).errores.join("\n")).toMatch(/dificultad y utilidad van juntas/);
+  });
+
+  it("aplica las reglas del dominio: unidad inexistente", () => {
+    const dir = copia();
+    const ruta = join(dir, "logros/agua/agua-potabilizar.md");
+    writeFileSync(ruta, readFileSync(ruta, "utf8").replace("unidad: sustento-fundamentos", "unidad: no-existe"));
+    expect(compilarCatalogo(dir).errores.join("\n")).toMatch(/unidad inexistente no-existe/);
   });
 });

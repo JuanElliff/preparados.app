@@ -1,26 +1,33 @@
-import type { Catalogo, Cuestionario, Dominio, EntradaBiblioteca, Item, Logro } from "./tipos";
+import type { Capacidad, Catalogo, Cuestionario, Dominio, EntradaBiblioteca, Item, Logro, Unidad } from "./tipos";
 
 /** Acceso por id al catálogo. Se arma una vez por catálogo. */
 export interface Indice {
   catalogo: Catalogo;
+  capacidades: Map<string, Capacidad>;
   dominios: Map<string, Dominio>;
+  unidades: Map<string, Unidad>;
   logros: Map<string, Logro>;
   items: Map<string, Item>;
   cuestionarios: Map<string, Cuestionario>;
   biblioteca: Map<string, EntradaBiblioteca>;
   /** Posición de cada logro en el catálogo: desempate provisorio de las recomendaciones. */
   orden: Map<string, number>;
+  /** Posición de cada unidad en el catálogo: el orden en que se recorre el camino. */
+  ordenUnidad: Map<string, number>;
 }
 
 export function indexar(catalogo: Catalogo): Indice {
   return {
     catalogo,
+    capacidades: new Map(catalogo.capacidades.map((c) => [c.id, c])),
     dominios: new Map(catalogo.dominios.map((d) => [d.id, d])),
+    unidades: new Map(catalogo.unidades.map((u) => [u.id, u])),
     logros: new Map(catalogo.logros.map((l) => [l.id, l])),
     items: new Map(catalogo.items.map((i) => [i.id, i])),
     cuestionarios: new Map(catalogo.cuestionarios.map((c) => [c.id, c])),
     biblioteca: new Map(catalogo.biblioteca.map((e) => [e.id, e])),
     orden: new Map(catalogo.logros.map((l, i) => [l.id, i])),
+    ordenUnidad: new Map(catalogo.unidades.map((u, i) => [u.id, i])),
   };
 }
 
@@ -36,7 +43,9 @@ export function validarCatalogo(catalogo: Catalogo): string[] {
       vistos.add(id);
     }
   };
+  duplicados("capacidad", catalogo.capacidades.map((c) => c.id));
   duplicados("dominio", catalogo.dominios.map((d) => d.id));
+  duplicados("unidad", catalogo.unidades.map((u) => u.id));
   duplicados("logro", catalogo.logros.map((l) => l.id));
   duplicados("item", catalogo.items.map((i) => i.id));
   duplicados("entorno", catalogo.entornos.map((e) => e.id));
@@ -44,10 +53,34 @@ export function validarCatalogo(catalogo: Catalogo): string[] {
   duplicados("cuestionario", catalogo.cuestionarios.map((c) => c.id));
   duplicados("id de biblioteca", catalogo.biblioteca.map((e) => e.id));
 
+  for (const d of catalogo.dominios) {
+    if (!idx.capacidades.has(d.capacidad)) errores.push(`dominio ${d.id}: capacidad inexistente ${d.capacidad}`);
+  }
+  for (const u of catalogo.unidades) {
+    if (!idx.capacidades.has(u.capacidad)) errores.push(`unidad ${u.id}: capacidad inexistente ${u.capacidad}`);
+  }
+
   for (const l of catalogo.logros) {
     const p = `logro ${l.id}`;
     if (!idx.dominios.has(l.dominio)) errores.push(`${p}: dominio inexistente ${l.dominio}`);
-    if (!Number.isInteger(l.profundidad) || l.profundidad < 1) errores.push(`${p}: profundidad inválida`);
+    if (l.profundidad !== undefined && (!Number.isInteger(l.profundidad) || l.profundidad < 1)) {
+      errores.push(`${p}: profundidad inválida`);
+    }
+    if (l.unidad !== undefined && !idx.unidades.has(l.unidad)) errores.push(`${p}: unidad inexistente ${l.unidad}`);
+    const tieneDificultad = l.dificultad !== undefined;
+    const tieneUtilidad = l.utilidad !== undefined;
+    if (tieneDificultad !== tieneUtilidad) errores.push(`${p}: dificultad y utilidad van juntas`);
+    if (tieneDificultad && ![1, 2, 3].includes(l.dificultad as number)) errores.push(`${p}: dificultad fuera de 1..3`);
+    if (tieneUtilidad && ![1, 2, 3].includes(l.utilidad as number)) errores.push(`${p}: utilidad fuera de 1..3`);
+    if (l.unidad !== undefined) {
+      const ordenLogro = idx.ordenUnidad.get(l.unidad) ?? 0;
+      for (const pre of l.prerrequisitos) {
+        const unidadPre = idx.logros.get(pre)?.unidad;
+        if (unidadPre === undefined) continue;
+        const ordenPre = idx.ordenUnidad.get(unidadPre) ?? 0;
+        if (ordenLogro < ordenPre) errores.push(`${p}: su unidad es anterior a la de su prerrequisito ${pre}`);
+      }
+    }
     for (const pre of l.prerrequisitos) {
       if (!idx.logros.has(pre)) errores.push(`${p}: prerrequisito inexistente ${pre}`);
     }

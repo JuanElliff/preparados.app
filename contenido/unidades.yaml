@@ -1,0 +1,19 @@
+# Unidades del camino: grupos de 2 o 3 logros de habilidad, con encabezado. No se saltean.
+# El orden de este archivo importa: es el orden en que se recorre el camino (por capacidad y,
+# dentro de ella, por unidad). Unidades de EJEMPLO.
+- id: sustento-fundamentos
+  capacidad: sustento
+  titulo: Fundamentos (ejemplo)
+  orden: 1
+- id: sustento-primeros-pasos
+  capacidad: sustento
+  titulo: Primeros pasos (ejemplo)
+  orden: 2
+- id: cuidado-conocimientos-basicos
+  capacidad: cuidado
+  titulo: Conocimientos básicos (ejemplo)
+  orden: 1
+- id: cuidado-profundizando
+  capacidad: cuidado
+  titulo: Profundizando (ejemplo)
+  orden: 2

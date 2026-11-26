@@ -4,8 +4,12 @@ import type { DominioId, EstadoLogro, EstadoUsuario, Logro, LogroId, MetodoVerif
 
 export function xpBase(logro: Logro, config: Config): number {
   if (logro.xpBase !== undefined) return logro.xpBase;
+  if (logro.dificultad !== undefined && logro.utilidad !== undefined) {
+    return config.xpBaseDificultad * (logro.dificultad + logro.utilidad);
+  }
   const tabla = config.xpPorProfundidad;
-  return tabla[Math.min(logro.profundidad, tabla.length) - 1] ?? 0;
+  const profundidad = logro.profundidad ?? 1;
+  return tabla[Math.min(profundidad, tabla.length) - 1] ?? 0;
 }
 
 /** XP de un logro de habilidad verificado con `metodo`. */

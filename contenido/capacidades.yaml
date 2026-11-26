@@ -1,0 +1,13 @@
+# Agrupan los 9 dominios en las secciones del camino. Los ids son permanentes.
+- id: sustento
+  nombre: Sustento
+  orden: 1
+- id: abrigo-energia
+  nombre: Abrigo y energía
+  orden: 2
+- id: cuidado
+  nombre: Cuidado
+  orden: 3
+- id: orientacion
+  nombre: Orientación
+  orden: 4

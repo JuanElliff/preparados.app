@@ -4,9 +4,11 @@ dominio: comida
 tipo: habilidad
 titulo: Conservar alimentos (ejemplo)
 descripcion: Contenido de ejemplo.
+unidad: sustento-primeros-pasos
 profundidad: 2
 prerrequisitos:
   - comida-cocinar-sin-red
+  - agua-potabilizar
 itemsRequeridos: []
 metodosPermitidos:
   - autodeclaracion

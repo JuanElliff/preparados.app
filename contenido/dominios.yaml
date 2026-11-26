@@ -1,10 +1,18 @@
-# Los ids son permanentes: no se renombran ni se borran una vez publicados.
+# Los ids son permanentes: no se renombran ni se borran.
+# capacidad: agrupa el dominio en una sección del camino (ver capacidades.yaml).
+#   sustento: Agua, Comida, Cultivo
+#   abrigo-energia: Fuego, Refugio
+#   cuidado: Salud, Seguridad
+#   orientacion: Comunicación, Navegación
 - id: agua
   nombre: Agua
   orden: 1
+  capacidad: sustento
 - id: comida
   nombre: Comida
   orden: 2
+  capacidad: sustento
 - id: salud
   nombre: Salud
   orden: 3
+  capacidad: cuidado

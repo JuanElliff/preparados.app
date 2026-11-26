@@ -76,8 +76,14 @@ function leerLogro(ruta: string, raiz: string, errores: string[]): { logro: Logr
   if (d.tipo !== "habilidad" && d.tipo !== "equipo") err("tipo tiene que ser habilidad o equipo");
   if (!esTexto(d.titulo)) err("falta titulo");
   if (!esTexto(d.descripcion)) err("falta descripcion");
-  if (typeof d.profundidad !== "number") err("falta profundidad");
+  if (d.profundidad !== undefined && typeof d.profundidad !== "number") err("profundidad tiene que ser un número");
   if (d.xpBase !== undefined && typeof d.xpBase !== "number") err("xpBase tiene que ser un número");
+  if (d.unidad !== undefined && !esTexto(d.unidad)) err("unidad tiene que ser un id");
+  const tieneDificultad = d.dificultad !== undefined;
+  const tieneUtilidad = d.utilidad !== undefined;
+  if (tieneDificultad !== tieneUtilidad) err("dificultad y utilidad van juntas");
+  if (tieneDificultad && typeof d.dificultad !== "number") err("dificultad tiene que ser un número");
+  if (tieneUtilidad && typeof d.utilidad !== "number") err("utilidad tiene que ser un número");
   const prerrequisitos = d.prerrequisitos ?? [];
   if (!esListaDeTextos(prerrequisitos)) err("prerrequisitos tiene que ser una lista de ids");
   const metodos = d.metodosPermitidos ?? [];
@@ -100,11 +106,14 @@ function leerLogro(ruta: string, raiz: string, errores: string[]): { logro: Logr
     tipo: d.tipo as Logro["tipo"],
     titulo: d.titulo as string,
     descripcion: d.descripcion as string,
-    profundidad: d.profundidad as number,
     prerrequisitos: prerrequisitos as string[],
     itemsRequeridos: items as Logro["itemsRequeridos"],
     metodosPermitidos: metodos as MetodoVerificacion[],
+    ...(d.profundidad !== undefined && { profundidad: d.profundidad as number }),
     ...(d.xpBase !== undefined && { xpBase: d.xpBase as number }),
+    ...(d.unidad !== undefined && { unidad: d.unidad as string }),
+    ...(tieneDificultad && { dificultad: d.dificultad as 1 | 2 | 3 }),
+    ...(tieneUtilidad && { utilidad: d.utilidad as 1 | 2 | 3 }),
   };
 
   if (d.cuestionario === undefined) return { logro };
@@ -190,7 +199,9 @@ export function compilarCatalogo(dir: string): Compilacion {
 
   const catalogo: Catalogo = {
     version: esTexto(meta.version) ? meta.version : "",
+    capacidades: leerYaml(dir, "capacidades.yaml", errores, []),
     dominios: leerYaml(dir, "dominios.yaml", errores, []),
+    unidades: leerYaml(dir, "unidades.yaml", errores, []),
     items: leerYaml(dir, "items.yaml", errores, []),
     entornos: leerYaml(dir, "entornos.yaml", errores, []),
     escenarios: leerYaml(dir, "escenarios.yaml", errores, []),

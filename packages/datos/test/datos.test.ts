@@ -92,6 +92,13 @@ describe("respaldo", () => {
     const sinEntorno = { ...estado, perfil: { entorno: "luna", escenarios: [] } };
     expect(reconciliar(sinEntorno, idx)).toEqual({ error: "entorno_inexistente" });
   });
+
+  it("agregar capacidades y unidades al catálogo no pierde datos del usuario", () => {
+    const r = reconciliar(estado, idx);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.avisos).toEqual([]);
+    expect(r.estado).toEqual(estado);
+  });
 });
 
 describe("almacenes", () => {

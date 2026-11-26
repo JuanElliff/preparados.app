@@ -16,7 +16,9 @@ Todo lo de esta carpeta se publica bajo CC BY-SA 4.0, distinta de la del código
 | Archivo | Qué tiene |
 | --- | --- |
 | `catalogo.yaml` | Versión del catálogo. Subirla en cada cambio publicado |
-| `dominios.yaml` | Dominios y su orden |
+| `capacidades.yaml` | Las 4 secciones del camino, que agrupan a los dominios |
+| `dominios.yaml` | Dominios, su orden y su capacidad |
+| `unidades.yaml` | Las unidades del camino (grupos de 2 o 3 logros), con su capacidad y su orden |
 | `items.yaml` | Equipo que se puede registrar en el inventario |
 | `entornos.yaml` | Entornos y el peso de cada dominio (0 a 1) |
 | `escenarios.yaml` | Escenarios y el peso de cada dominio (0 a 1) |
@@ -33,6 +35,21 @@ Para un logro nuevo: copiar `logros/_plantilla.md`. Para una entrada de "Aprend�
 - **Habilidad:** puede pedir items para estar disponible (por ejemplo, un anafe para cocinar sin red).
 - **Salud** (y Seguridad cuando entre): `metodosPermitidos: [cuestionario]`. Solo conocimiento, sin procedimientos de riesgo, y la guía de la biblioteca deriva a un curso.
 - Si un logro permite `cuestionario`, lleva el bloque `cuestionario` con `umbral` y `preguntas`. El cuestionario es la verificación del logro, no contenido de "Aprendé".
+
+## Camino: capacidades y unidades
+
+El camino es un solo recorrido serpenteante, con una sección por capacidad y, dentro de cada
+sección, unidades de 2 o 3 logros (los de equipo no entran: se cumplen desde Inventario).
+
+- Cada dominio pertenece a una `capacidad` de `capacidades.yaml` (ids permanentes).
+- Un logro de habilidad puede llevar `unidad`, el id de una entrada de `unidades.yaml`. El orden
+  del camino es el orden de ese archivo: primero por capacidad, después por unidad. Un logro no
+  puede estar en una unidad anterior a la de alguno de sus prerrequisitos (aunque sean de otro
+  dominio).
+- El XP base de un logro sale, en este orden: `xpBase` si está; si no, `dificultad` y `utilidad`
+  juntas (1 a 3 cada una, `xpBaseDificultad × (dificultad + utilidad)`); si no, `profundidad`
+  (1 = raíz, tabla 10/25/50/100). `dificultad` y `utilidad` van siempre juntas: una sin la otra
+  es un error del catálogo.
 
 ## Biblioteca "Aprendé"
 

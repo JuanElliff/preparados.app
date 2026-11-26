@@ -4,7 +4,9 @@ dominio: salud
 tipo: habilidad
 titulo: Conocimiento de salud, nivel 2 (ejemplo)
 descripcion: Contenido de ejemplo. Solo conocimiento; deriva a un curso.
-profundidad: 2
+unidad: cuidado-profundizando
+dificultad: 2
+utilidad: 3
 prerrequisitos:
   - salud-conocimiento-1
 itemsRequeridos: []

@@ -10,10 +10,12 @@ import {
   estadosDeLogros,
   indexar,
   itemsPorVencer,
+  type Logro,
   nivel,
   pesosDominio,
   resumir,
   validarCatalogo,
+  xpBase,
   xpMaximoPorDominio,
   xpPorDominio,
 } from "../src";
@@ -205,7 +207,7 @@ describe("pesos, preparación y recomendaciones", () => {
     expect(prep.get("pandemia")).toBeCloseTo(0.3 / 1.66);
   });
 
-  it("recomendaciones por peso de dominio; la ruta inicial solo trae profundidad 1", () => {
+  it("recomendaciones por peso de dominio; la ruta inicial solo trae raíces (sin prerrequisitos)", () => {
     const res = resumir(idx, usuario(), HOY);
     expect(res.recomendaciones.map((r) => r.logro.id)).toEqual([
       "agua-reserva",
@@ -214,7 +216,91 @@ describe("pesos, preparación y recomendaciones", () => {
       "salud-conocimiento-1",
       "comida-despensa",
     ]);
-    expect(res.rutaInicial.every((r) => r.logro.profundidad === 1)).toBe(true);
+    expect(res.rutaInicial.every((r) => r.logro.prerrequisitos.length === 0)).toBe(true);
+  });
+});
+
+describe("XP por dificultad y utilidad", () => {
+  const base: Omit<Logro, "id"> = {
+    dominio: "agua",
+    tipo: "habilidad",
+    titulo: "x",
+    descripcion: "x",
+    prerrequisitos: [],
+    itemsRequeridos: [],
+    metodosPermitidos: ["autodeclaracion"],
+  };
+
+  it("con dificultad y utilidad: xpBaseDificultad × (dificultad + utilidad)", () => {
+    const logro = { ...base, id: "l1", dificultad: 2 as const, utilidad: 3 as const };
+    expect(xpBase(logro, CFG)).toBe(50);
+  });
+
+  it("sin dificultad y utilidad: la regla por profundidad", () => {
+    const logro = { ...base, id: "l2", profundidad: 2 };
+    expect(xpBase(logro, CFG)).toBe(25);
+  });
+
+  it("sin profundidad ni dificultad/utilidad: profundidad 1 por defecto", () => {
+    const logro = { ...base, id: "l3" };
+    expect(xpBase(logro, CFG)).toBe(10);
+  });
+
+  it("xpBase explícito manda sobre todo lo demás", () => {
+    const logro = { ...base, id: "l4", profundidad: 2, dificultad: 3 as const, utilidad: 3 as const, xpBase: 99 };
+    expect(xpBase(logro, CFG)).toBe(99);
+  });
+});
+
+describe("validación de capacidades y unidades", () => {
+  const CAPACIDADES = [
+    { id: "sustento", nombre: "Sustento", orden: 1 },
+    { id: "cuidado", nombre: "Cuidado", orden: 2 },
+  ];
+  const UNIDADES = [
+    { id: "u1", capacidad: "sustento", titulo: "Uno", orden: 1 },
+    { id: "u2", capacidad: "sustento", titulo: "Dos", orden: 2 },
+  ];
+
+  it("capacidad inexistente en un dominio", () => {
+    const roto: Catalogo = structuredClone(catalogo);
+    roto.dominios.find((d) => d.id === "agua")!.capacidad = "no-existe";
+    expect(validarCatalogo(roto)).toContain("dominio agua: capacidad inexistente no-existe");
+  });
+
+  it("unidad inexistente en un logro", () => {
+    const roto: Catalogo = structuredClone(catalogo);
+    roto.capacidades = CAPACIDADES;
+    roto.logros.find((l) => l.id === "agua-potabilizar")!.unidad = "no-existe";
+    expect(validarCatalogo(roto)).toContain("logro agua-potabilizar: unidad inexistente no-existe");
+  });
+
+  it("dificultad y utilidad van juntas", () => {
+    const roto: Catalogo = structuredClone(catalogo);
+    roto.logros.find((l) => l.id === "agua-potabilizar")!.dificultad = 2;
+    const errores = validarCatalogo(roto);
+    expect(errores).toContain("logro agua-potabilizar: dificultad y utilidad van juntas");
+  });
+
+  it("dificultad y utilidad fuera de 1..3", () => {
+    const roto: Catalogo = structuredClone(catalogo);
+    const l = roto.logros.find((x) => x.id === "agua-potabilizar")!;
+    l.dificultad = 5 as unknown as 1;
+    l.utilidad = 0 as unknown as 1;
+    const errores = validarCatalogo(roto);
+    expect(errores).toContain("logro agua-potabilizar: dificultad fuera de 1..3");
+    expect(errores).toContain("logro agua-potabilizar: utilidad fuera de 1..3");
+  });
+
+  it("un logro no puede estar en una unidad anterior a la de su prerrequisito", () => {
+    const roto: Catalogo = structuredClone(catalogo);
+    roto.capacidades = CAPACIDADES;
+    roto.unidades = UNIDADES;
+    // agua-lluvia depende de agua-potabilizar: si agua-potabilizar queda en la unidad más tardía, es un error.
+    roto.logros.find((l) => l.id === "agua-potabilizar")!.unidad = "u2";
+    roto.logros.find((l) => l.id === "agua-lluvia")!.unidad = "u1";
+    const errores = validarCatalogo(roto);
+    expect(errores).toContain("logro agua-lluvia: su unidad es anterior a la de su prerrequisito agua-potabilizar");
   });
 });
 

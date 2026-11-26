@@ -1,22 +1,38 @@
 {
   "version": "ejemplo-0.1",
+  "capacidades": [
+    {
+      "id": "sustento",
+      "nombre": "Sustento",
+      "orden": 1
+    },
+    {
+      "id": "cuidado",
+      "nombre": "Cuidado",
+      "orden": 2
+    }
+  ],
   "dominios": [
     {
       "id": "agua",
       "nombre": "Agua",
-      "orden": 1
+      "orden": 1,
+      "capacidad": "sustento"
     },
     {
       "id": "comida",
       "nombre": "Comida",
-      "orden": 2
+      "orden": 2,
+      "capacidad": "sustento"
     },
     {
       "id": "salud",
       "nombre": "Salud",
-      "orden": 3
+      "orden": 3,
+      "capacidad": "cuidado"
     }
   ],
+  "unidades": [],
   "items": [
     {
       "id": "bidon-agua",

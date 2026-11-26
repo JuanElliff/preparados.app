@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { calcularCamino } from "../src/camino/layout";
 
 const DOMINIOS: Dominio[] = [
-  { id: "agua", nombre: "Agua", orden: 1 },
-  { id: "comida", nombre: "Comida", orden: 2 },
+  { id: "agua", nombre: "Agua", orden: 1, capacidad: "sustento" },
+  { id: "comida", nombre: "Comida", orden: 2, capacidad: "sustento" },
 ];
 
 const logro = (id: string, dominio: string, profundidad: number, prerrequisitos: string[] = []): Logro => ({

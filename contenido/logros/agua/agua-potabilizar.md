@@ -4,7 +4,9 @@ dominio: agua
 tipo: habilidad
 titulo: Potabilizar agua (ejemplo)
 descripcion: Contenido de ejemplo.
-profundidad: 1
+unidad: sustento-fundamentos
+dificultad: 1
+utilidad: 3
 prerrequisitos: []
 itemsRequeridos: []
 metodosPermitidos:

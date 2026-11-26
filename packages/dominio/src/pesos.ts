@@ -83,11 +83,11 @@ export function recomendaciones(
     .sort((a, b) => b.peso - a.peso || (idx.orden.get(a.logro.id) ?? 0) - (idx.orden.get(b.logro.id) ?? 0));
 }
 
-/** Ruta inicial: los logros de profundidad 1 disponibles, ordenados por el peso de su dominio. */
+/** Ruta inicial: las raíces (sin prerrequisitos) disponibles, ordenadas por el peso de su dominio. */
 export function rutaInicial(
   idx: Indice,
   estado: EstadoUsuario,
   estados: Map<LogroId, EstadoLogro>,
 ): Recomendacion[] {
-  return recomendaciones(idx, estado, estados).filter((r) => r.logro.profundidad === 1);
+  return recomendaciones(idx, estado, estados).filter((r) => r.logro.prerrequisitos.length === 0);
 }
