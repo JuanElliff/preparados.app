@@ -477,9 +477,10 @@ p {
 .camino-unidad__chip {
   font-size: var(--texto-xs);
   padding: 0 var(--esp-2);
+  background: var(--superficie);
   border: var(--trazo) solid var(--color-dominio, var(--borde));
   border-radius: var(--radio-redondo);
-  color: var(--marron-texto);
+  color: var(--texto-suave);
 }
 
 .camino-nodo {

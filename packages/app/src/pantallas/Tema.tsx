@@ -16,6 +16,11 @@ const COLORES = [
   ["--alerta", "Vencimientos"],
   ["--error", "Errores"],
   ["--exito", "Confirmaciones"],
+  ["--marron", "Encabezados de unidad del camino"],
+  ["--marron-texto", "Texto sobre el marrón"],
+  ["--dominio-agua", "Marca de Agua"],
+  ["--dominio-comida", "Marca de Comida"],
+  ["--dominio-salud", "Marca de Salud"],
 ] as const;
 
 const ESTADOS = [

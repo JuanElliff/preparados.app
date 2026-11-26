@@ -48,6 +48,17 @@ const PARES: Array<[string, string]> = [
   ["--exito", "--fondo"],
   ["--exito", "--superficie"],
   ["--acento-texto", "--acento"],
+  ["--marron-texto", "--marron"],
+];
+
+/** Marcas de dominio (no texto): el mínimo de la spec para contraste no textual es 3:1. */
+const PARES_NO_TEXTO: Array<[string, string]> = [
+  ["--dominio-agua", "--superficie"],
+  ["--dominio-comida", "--superficie"],
+  ["--dominio-salud", "--superficie"],
+  ["--dominio-agua", "--fondo"],
+  ["--dominio-comida", "--fondo"],
+  ["--dominio-salud", "--fondo"],
 ];
 
 const MODOS = {
@@ -66,6 +77,19 @@ describe("tema", () => {
       }).map(([frente, fondo]) => {
         const r = contraste(valores[frente] as string, valores[fondo] as string);
         return `${frente} sobre ${fondo}: ${r.toFixed(2)}:1`;
+      });
+      expect(flojos).toEqual([]);
+    });
+
+    it(`modo ${modo}: las marcas de dominio llegan a 3:1 contra la superficie`, () => {
+      const flojos = PARES_NO_TEXTO.filter(([marca, fondo]) => {
+        const a = valores[marca];
+        const b = valores[fondo];
+        if (!a || !b) throw new Error(`falta ${marca} o ${fondo} en el modo ${modo}`);
+        return contraste(a, b) < 3;
+      }).map(([marca, fondo]) => {
+        const r = contraste(valores[marca] as string, valores[fondo] as string);
+        return `${marca} sobre ${fondo}: ${r.toFixed(2)}:1`;
       });
       expect(flojos).toEqual([]);
     });
