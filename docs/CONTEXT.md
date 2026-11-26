@@ -9,9 +9,9 @@ Qué es el proyecto y qué está decidido. Es estable: solo lo cambia el autor, 
 
 App gratuita de preparación y autosuficiencia, gamificada. El usuario registra lo que sabe hacer y lo que tiene; la app le muestra qué le falta según su entorno y los escenarios que eligió. Proyecto hobby, abierto a cualquiera. Se usa sin cuenta; la cuenta es opcional (fase 2).
 
-- **Dominios (9):** Agua, Fuego, Comida, Cultivo, Salud, Seguridad, Comunicación, Refugio, Navegación.
+- **Dominios (9):** Agua, Fuego, Comida, Cultivo, Salud, Seguridad, Comunicación, Refugio, Navegación. Se agrupan en 4 **capacidades**, que son las secciones del camino: sustento (Agua, Comida, Cultivo), abrigo y energía (Fuego, Refugio), cuidado (Salud, Seguridad), orientación (Comunicación, Navegación). El dominio queda como etiqueta de color en cada logro, no como una franja propia.
 - **Entorno:** ciudad, pueblo, campo, barrio privado, más vivienda y clima. **Escenarios:** corte de servicios, colapso social, catástrofe natural, pandemia (lista abierta).
-- **Logros:** de habilidad (se declaran) y de equipo (se cumplen solos con el inventario). Árbol con prerrequisitos; estados logrado / disponible / bloqueado.
+- **Logros:** de habilidad (se declaran) y de equipo (se cumplen solos con el inventario). Un solo camino con prerrequisitos (pueden cruzar dominios y capacidades), agrupado en **unidades** de 2 o 3 logros con encabezado, que el catálogo define; estados logrado / disponible / bloqueado. Cada logro de habilidad lleva una dificultad y una utilidad (1 a 3, cargadas a mano) que definen su XP.
 - **Verificación:** autodeclaración 50% del XP, cuestionario aprobado 100%. Foto, video y certificado en fase 2.
 - **Salud y Seguridad:** solo conocimiento (cuestionario) y equipo. La app no enseña procedimientos de riesgo; deriva a cursos.
 - **Métricas:** XP y nivel por dominio (niveles con número, sin nombres de rango); % de preparación por escenario es la métrica central. Recomendaciones = logros disponibles ordenados por peso del dominio.
@@ -37,8 +37,9 @@ Fases siguientes (orden propuesto): 2) cuenta, sincronización, resto de dominio
 ## Dirección visual
 
 - Celular primero.
-- Modo oscuro: negro y gris. Modo claro: beige de tono militar.
-- Rústico y táctico. El camino de logros es un árbol con ramas y bifurcaciones que incluye todos los dominios, estilo Duolingo / Candy Crush pero con ramas de árbol.
+- Modo oscuro: negro y gris. Modo claro: beige de tono militar. Un color de marrón para los encabezados de unidad, y un color por dominio como detalle (borde o chip, nunca relleno ni fondo grande): mantiene la estética minimalista y rústica/táctica.
+- Rústico y táctico. El camino de logros es UN solo camino serpenteante estilo Duolingo / Candy Crush, de arriba hacia abajo: se ramifica en logros independientes y se vuelve a unir cuando un logro necesita varios anteriores. Se ve todo el camino por delante, con los nodos bloqueados visibles (candado) y tocables. Tiene zoom (pellizco y botones).
+- Pestañas inferiores bien señalizadas: la activa con fondo y texto contrastado, en negrita.
 - Tipografía vintage tipo rótulo western (referencias en `docs/referencias/`), con fuentes gratuitas parecidas.
 - Animación al subir de nivel.
 

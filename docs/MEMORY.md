@@ -5,15 +5,16 @@ Estado actual, decisiones tomadas en el camino y bitácora. La actualiza quien t
 ## Estado actual
 
 - Paquetes listos con tests: `dominio` (reglas), `datos` (persistencia y respaldo), `catalogo` (compila `contenido/`).
-- `contenido/` tiene solo contenido de EJEMPLO, más `contenido/biblioteca/` con una entrada por dominio.
-- `packages/app` tiene el MVP completo: onboarding, Camino (árbol con layout propio y tests), detalle de logro con cuestionario, Inventario, Aprendé (lector de Markdown propio, sin librería), Inicio y Perfil con respaldo.
-- Tema visual en `packages/app/src/tema.css`: Rye para títulos y Bitter para el texto, empaquetadas en `src/fuentes/`; claro beige militar y oscuro negro y gris.
-- Hechas las órdenes 0 a 14 de `docs/ordenes-claude-code.md`.
-- Revisión del MVP (`docs/revision-mvp.md`): corregidos los puntos 1, 2, 3, 4, 5, 7, 8, 9, 10, 11 y 13, con tests donde correspondía. El 6 (el camino no entra en 390 px con más de 3 dominios) espera una decisión del autor. El 12 (dos pestañas abiertas se pisan) queda anotado, sin corregir.
+- `contenido/` tiene solo contenido de EJEMPLO, más `contenido/biblioteca/` con una entrada por dominio. Suma `capacidades.yaml` (las 4 secciones del camino) y `unidades.yaml` (grupos de 2-3 logros con encabezado).
+- `packages/app` tiene el MVP completo: onboarding, Camino (un solo camino por secciones/unidades, con layout propio y tests), detalle de logro con cuestionario, Inventario, Aprendé (lector de Markdown propio, sin librería), Inicio y Perfil con respaldo.
+- Tema visual en `packages/app/src/tema.css`: Rye para títulos y Bitter para el texto, empaquetadas en `src/fuentes/`; claro beige militar y oscuro negro y gris, más marrón (encabezados de unidad) y un color por dominio (Agua, Comida, Salud; los otros 6, comentados para fase 2) como detalle.
+- Hechas las órdenes 0 a 15 de `docs/ordenes-claude-code.md`.
+- Revisión del MVP (`docs/revision-mvp.md`): corregidos los puntos 1 a 11 y 13, con tests donde correspondía (el 6 lo resolvió la orden 15). El 12 (dos pestañas abiertas se pisan) queda anotado, sin corregir.
+- Orden 15 (2026-11-26): el camino pasa de un árbol con una franja de columnas por dominio a UN solo camino serpenteante por secciones (capacidades) y unidades, con zoom y secciones plegables. Los 9 dominios se agrupan en 4 capacidades (sustento, abrigo-energía, cuidado, orientación); el dominio queda como etiqueta de color. Dificultad y utilidad (1 a 3, a mano) pasan a definir el XP cuando están; profundidad queda como regla de respaldo. Pestañas inferiores más señalizadas.
 - `public/robots.txt` bloquea la indexación (`Disallow: /`) hasta el lanzamiento, y todas las pantallas muestran el cartel "Versión de prueba · contenido de ejemplo".
 - Licencias puestas: MIT para el código, CC BY-SA 4.0 para `contenido/`.
 - Publicado en GitHub: https://github.com/JuanElliff/preparados.app, repo **público**, rama `main`. GitHub Pages activado (Settings → Pages → Source: GitHub Actions). La historia se reescribió una vez para sacar las imágenes de referencia de tipografías de los commits viejos; quedan solo en el disco del autor.
-- Próximo paso: decidir el punto 6 de la revisión y cargar el contenido real (hoy todo es EJEMPLO).
+- Próximo paso: cargar el contenido real (hoy todo es EJEMPLO) y definir los cofres y el criterio de unidades.
 
 ## Decisiones provisorias (pendientes de confirmar por el autor)
 
@@ -29,13 +30,29 @@ Viven en `packages/dominio/src/config.ts` o en el código indicado.
 | Desempate de recomendaciones | orden del catálogo |
 | Alertas de vencimiento | 30 días de anticipación |
 | Fórmula del % de preparación | promedio ponderado de la cobertura por dominio (spec) |
+| XP de habilidad | `xpBaseDificultad × (dificultad + utilidad)` cuando el logro tiene las dos (dificultad y utilidad de 1 a 3, `xpBaseDificultad = 10` en `config.ts`, da 20 a 60); si no, la regla por profundidad de arriba. `xpBase` explícito manda sobre las dos. |
+| Relevancia por escenario y lugar | no cambia el XP: sigue siendo el peso (entorno + escenarios) que ordena recomendaciones y pesa en el % de preparación |
+| Unidades del camino | las define el catálogo (no se arman solas); no se saltean |
 
 ## Abiertos
 
 - Salud y Seguridad: ¿los logros de conocimiento admiten autodeclaración o solo cuestionario? (hoy: solo cuestionario).
 - Vivienda y clima: ¿modifican los pesos o solo filtran logros?
 - Umbral de aprobación de los cuestionarios (hoy 0,7 en los ejemplos).
-- Mecánicas propuestas para fase 2: vencido, oxidado, desafíos de escenario, simulacros.
+- Mecánicas propuestas para fase 2: vencido, oxidado, desafíos de escenario, simulacros, cofres (sin definir, orden 15).
+- Nivel: ¿por dominio (como hoy), por capacidad, o ambos?
+- Criterio para armar las unidades (hoy el autor las define a mano, sin una regla).
+- Fórmula final de XP (dificultad/utilidad son provisorias, a calibrar con los logros reales).
+- Interfaz tipo Clash of Clans (mapa en vez de camino lineal) para más adelante, mencionada por el autor sin decidir nada todavía.
+- Aristas del camino que cruzan de sección (capacidad): hoy quedan en los datos (`aristas` del layout) pero la pantalla no dibuja la curva si el prerrequisito cae en otra sección colapsable; no pasa con el catálogo de EJEMPLO actual, pero va a pasar cuando haya un prerrequisito real entre, por ejemplo, Agua (sustento) y Fuego (abrigo-energía).
+
+## Esquemas descartados
+
+Por si hay que volver atrás.
+
+- **9 dominios sin agrupar** (antes de la orden 15): el camino no tenía secciones por capacidad; cada dominio era una franja propia. Se descartó porque con más de 3 dominios no entraba en 390 px (punto 6 de `docs/revision-mvp.md`).
+- **Una columna por dominio, con cruces**: variante intermedia considerada y descartada antes de llegar al camino único serpenteante, por la misma razón de ancho y porque no se leía como "un solo camino".
+- **Layout anterior (capa = profundidad, franja de columnas por dominio)**: `calcularCamino(logros, dominios)` ubicaba cada logro en una capa igual a la mayor entre su `profundidad` y la de sus prerrequisitos, dentro de la franja de columnas fija de su dominio. Reemplazado en la orden 15 por secciones (capacidad) → unidades (del catálogo) → filas → nodos en un slot de 3 (izquierda/centro/derecha), con `calcularCamino(catalogo)`.
 
 ## Bitácora
 
@@ -66,3 +83,8 @@ Formato: `- AAAA-MM-DD · quién · qué se hizo / decidió`.
 - 2026-11-19 · claude-code · Reescrita la historia para sacar las imágenes de referencia de los commits viejos (`filter-branch` + `push --force`, con permiso explícito del autor). Rama `respaldo-con-referencias` conserva la historia original en el repo local.
 - 2026-11-19 · autor · Pidió corregir de la revisión del MVP los puntos 1, 2, 3, 4, 5, 7, 8, 9 y 10 (con tests), agregar en el 11 un `robots.txt` que no indexe y un cartel de "versión de prueba", dejar el 6 para después y el 12 solo anotado, ordenar `docs/MEMORY.md` y borrar la rama `respaldo-con-referencias`.
 - 2026-11-19 · claude-code · Corregidos los 10 puntos pedidos de la revisión (uno por uno, con tests): avisos de reconciliación visibles y descartables; vivienda y clima en Perfil guardan recién tras una pausa o al salir del campo; `ErrorBoundary` nuevo que atrapa errores de render y manda a Inicio; la tienda recalcula sola cada 5 minutos y al volver a la pestaña; el aviso de instalar en iOS también se ve desde Perfil (antes solo al final del onboarding); el Camino recuerda el scroll al volver del detalle de un logro; en Inventario ya se puede cambiar el item al editar; fallback de color sólido para `color-mix()` (Safari viejo); `theme-color` dinámico con dos `<meta>` por preferencia del sistema en `index.html` más uno que agrega `tema.ts` cuando se elige a mano. `robots.txt` con `Disallow: /` y cartel fijo "Versión de prueba · contenido de ejemplo" en todas las pantallas. Borrada la rama local `respaldo-con-referencias`.
+- 2026-11-26 · autor · Orden 15: camino único serpenteante con capacidades y unidades (resuelve el punto 6 de la revisión), colores por dominio y marrón, pestañas más señalizadas, dificultad/utilidad para el XP. OK explícito para actualizar `docs/CONTEXT.md` con estas decisiones.
+- 2026-11-26 · claude-code · Orden 15, etapa 1: `Capacidad`, `Unidad`, `Dominio.capacidad` y `Logro.unidad/dificultad/utilidad` en el modelo; `profundidad` pasa a opcional y queda de XP de respaldo. `rutaInicial` pasa a mirar `prerrequisitos.length === 0` en vez de `profundidad === 1`, para no depender de un campo ahora opcional. `validarCatalogo` chequea capacidad/unidad existentes, dificultad y utilidad juntas y en 1..3, y que un logro no quede en una unidad anterior a la de sus prerrequisitos. `contenido/`: `capacidades.yaml`, `unidades.yaml` de EJEMPLO, y los logros de EJEMPLO reorganizados con una ramificación, una unión y un prerrequisito entre Agua y Comida (ambos en la capacidad sustento). Versión del catálogo a 0.2.0.
+- 2026-11-26 · claude-code · Orden 15, etapas 2 y 3: `calcularCamino` reescrito como función pura que entra el catálogo completo y sale secciones (capacidad) → unidades (en su orden, con un cajón "sin unidad" de respaldo) → filas → nodos en un slot de 3 (izquierda/centro/derecha); fila = 1 + la mayor fila de los prerrequisitos en la misma unidad; más de 3 nodos por fila se parte en filas consecutivas; las filas de un solo nodo zigzaguean. `Camino.tsx`: secciones plegables (recordadas en localStorage), encabezado de unidad con número y chips de dominio, candado en lo bloqueado, rótulo "Empezá" en el próximo disponible, zoom (pellizco y botones, 50%-150%) y scroll recordado / automático al próximo disponible. Decidido: las ramas solo se dibujan entre nodos de la misma sección; una arista entre secciones queda en los datos pero sin curva (anotado en Abiertos).
+- 2026-11-26 · claude-code · Orden 15, etapa 4: colores `--marron`/`--marron-texto` y `--dominio-agua/comida/salud` en los tres bloques del tema (los otros 6 dominios, comentados). Los chips de dominio llevan su propio fondo (`--superficie`) en vez de ir directo sobre el marrón, porque los tonos de dominio no llegaban a 3:1 contra un marrón tan cercano en matiz.
+- 2026-11-26 · claude-code · Orden 15, etapa 5: pestaña activa con fondo `--acento` y texto `--acento-texto` en negrita (se eligió `--acento` sobre `--marron` por mejor contraste: 8,07:1 y 9,40:1 contra 7,16:1 y 7,70:1, claro y oscuro); trazo superior de la barra más marcado y separador fino entre pestañas.

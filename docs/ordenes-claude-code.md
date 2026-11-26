@@ -135,3 +135,81 @@ Configurá la publicación de packages/app en GitHub Pages, en https://juanellif
 - Decime qué tengo que activar en la configuración del repo (Settings > Pages) y si hace falta algún permiso del workflow.
 No hagas push: lo hago yo o te lo pido.
 ```
+
+## 15. Camino único, capacidades, colores y pestañas
+
+```
+Orden 15. Leé CLAUDE.md, docs/CONTEXT.md, docs/MEMORY.md y docs/revision-mvp.md (punto 6). Esta orden cambia el diseño del Camino, agrega "capacidades" que agrupan dominios, suma colores y mejora las pestañas. El contenido sigue siendo de EJEMPLO: no inventes contenido real (logros, guías, cuestionarios). Si para probar hace falta, ajustá los prerrequisitos de los logros de EJEMPLO o sumá logros marcados como EJEMPLO. No agregues dominios nuevos: el MVP sigue con Agua, Comida y Salud.
+
+OK del autor para actualizar docs/CONTEXT.md con las decisiones de esta orden (sección "Decisiones del autor" de abajo).
+
+Trabajá por etapas. Al terminar cada una: npm test y npm run typecheck en verde, y un commit con un mensaje claro. Si algo de esta orden choca con el código o con una decisión de MEMORY.md, frená y preguntá.
+
+=== Decisiones del autor (2026-11-26) ===
+1. Camino: UN solo camino serpenteante estilo Duolingo, ordenado por dependencias (lo básico arriba, lo que depende de otras cosas más abajo). Se ramifica cuando hay logros independientes (nodos lado a lado) y se vuelve a unir cuando un logro requiere varios anteriores. Los prerrequisitos pueden cruzar dominios (ej. futuro: "potabilizar agua hirviendo" requiere "fuego sin gas"). Reemplaza al árbol actual con una franja de columnas por dominio. Esto resuelve el punto 6 de la revisión del MVP.
+2. Se ve todo el camino por delante, con los nodos bloqueados visibles (candado, apagados) y tocables para ver qué les falta (como ya funciona).
+3. Zoom en la pantalla del Camino.
+4. Capacidades: los 9 dominios se agrupan en 4 capacidades, que son las secciones del camino. El dominio queda como etiqueta de color en cada logro.
+   - sustento: Agua, Comida, Cultivo
+   - abrigo-energia (Abrigo y energía): Fuego, Refugio
+   - cuidado: Salud, Seguridad
+   - orientacion: Comunicación, Navegación
+   El esquema anterior (9 dominios sin agrupar) queda registrado en MEMORY.md por si hay que volver atrás.
+5. Unidades: grupos de 2 o 3 logros (más si es muy complejo), con encabezado, como en Duolingo. No se saltean unidades. Cofres: NO en esta orden (sin definir).
+6. Colores: agregar marrón a la paleta. Un color por dominio, solo como detalle (borde o marca del nodo, franja o chip), nunca como color principal ni de fondo grande. Mantener lo minimalista y la estética rústica/táctica (superficies planas, bordes finos).
+7. Pestañas inferiores más señalizadas: la activa con color de fondo y texto contrastado. Sin íconos por ahora.
+8. XP: cada habilidad tiene dificultad y utilidad, cargadas a mano por el autor.
+
+=== Decisiones provisorias (van a "Decisiones provisorias" de MEMORY.md, el autor las confirma después) ===
+- Nivel: sigue siendo por dominio (como hoy). Pendiente: por dominio, por capacidad o ambos.
+- XP de habilidad = xpBaseDificultad × (dificultad + utilidad), con dificultad y utilidad de 1 a 3 y xpBaseDificultad = 10 en config.ts (da 20 a 60). Si un logro no tiene dificultad y utilidad, se usa la regla actual por profundidad. xpBase explícito sigue mandando sobre todo.
+- La relevancia según escenario y lugar NO cambia el XP: sigue siendo el peso actual (entorno + escenarios), que ordena recomendaciones y pesa en el % de preparación.
+- Unidades: las define el catálogo (no se arman solas).
+
+=== Etapa 1 · Modelo y catálogo (packages/dominio, packages/catalogo, contenido/) ===
+- tipos.ts: nuevo tipo CapacidadId y interface Capacidad { id, nombre, orden }. Dominio suma capacidad: CapacidadId. Nueva interface Unidad { id, capacidad, titulo, orden }. Catalogo suma capacidades y unidades. Logro suma unidad?: UnidadId, dificultad?: 1|2|3, utilidad?: 1|2|3. profundidad pasa a ser opcional (el layout ya no la usa; queda para el XP de respaldo).
+- config.ts: xpBaseDificultad = 10. xp.ts: aplicar la regla provisoria de arriba. Tests para los tres casos (dificultad+utilidad, solo profundidad, xpBase).
+- validarCatalogo: capacidad del dominio existe; unidad del logro existe; dificultad y utilidad en 1..3 y van juntas (una sin la otra es error); sin ciclos de prerrequisitos (incluso entre dominios); un logro no puede estar en una unidad anterior a la de alguno de sus prerrequisitos.
+- contenido/: crear capacidades.yaml con las 4 capacidades (ids permanentes), sumar capacidad a dominios.yaml, crear unidades.yaml con unidades de EJEMPLO, actualizar los logros de EJEMPLO (unidad, dificultad, utilidad) para que el camino tenga al menos una ramificación y una unión, y un prerrequisito entre dominios distintos. Actualizar _plantilla.md y contenido/README.md. Subir la versión del catálogo.
+- packages/datos: confirmar que la reconciliación con el catálogo nuevo no pierde datos del usuario (test).
+
+=== Etapa 2 · Layout del camino (packages/app/src/camino/layout.ts) ===
+Reescribir como función pura, con tests (test/camino-layout.test.ts):
+- Entrada: catálogo. Salida: secciones (una por capacidad con logros de habilidad, en orden; las capacidades sin logros no aparecen) → unidades (en orden) → filas → nodos, más las aristas de prerrequisitos.
+- Dentro de una unidad, la fila de un logro = 1 + la mayor fila de sus prerrequisitos en la misma unidad (orden topológico). Logros de la misma fila van lado a lado (ramificación). Máximo 3 nodos por fila a 390 px; si hay más, se parten en filas consecutivas.
+- Las filas de un solo nodo se desplazan en zigzag (izquierda, centro, derecha, centro…) para el efecto serpenteante.
+- Aristas: de cada prerrequisito a su logro, aunque esté en otra unidad, otra sección u otro dominio. Una unión = varias aristas que llegan al mismo nodo.
+- El camino se lee de arriba hacia abajo (lo básico arriba).
+- Tests: ramificación, unión, prerrequisito entre dominios, zigzag, más de 3 nodos en una fila, capacidad vacía omitida, catálogo sin unidades.
+
+=== Etapa 3 · Pantalla Camino (pantallas/Camino.tsx) ===
+- Secciones por capacidad con título (Rye) y plegables; recordar en localStorage cuáles están plegadas.
+- Encabezado de unidad estilo Duolingo: bloque con título y número de unidad, en marrón, con chips de color de los dominios que contiene.
+- Nodos redondos: logrado (relleno, tilde), disponible (resaltado, el próximo con un rótulo "EMPEZÁ"), bloqueado (apagado, candado). Marca de color del dominio en el borde o un punto. Todos tocables (como hoy).
+- Ramas en SVG: logradas con trazo lleno, el resto punteadas y apagadas.
+- Zoom: gesto de pellizco y botones + / − / restablecer (mínimo 0,5, máximo 1,5), con transform CSS. Mantener el scroll recordado al volver del detalle de un logro. Respetar prefers-reduced-motion.
+- Al entrar, scroll automático al próximo nodo disponible.
+- Accesibilidad: nodos con aria-label (título, dominio, estado), botones de zoom con nombre, toque mínimo 44 px.
+- Actualizar test/camino.test.tsx.
+
+=== Etapa 4 · Colores (tema.css) ===
+- Sumar en los tres bloques (sistema, claro, oscuro): --marron, --marron-texto (texto sobre marrón) y un color por dominio (--dominio-agua, --dominio-comida, --dominio-salud; dejar comentados los otros 6 para fase 2). Tonos apagados, coherentes con beige militar (claro) y negro/gris (oscuro).
+- Exponer el color del dominio vía una variable por nodo (ej. style --color-dominio) mapeada por id, con un color de respaldo si el dominio no tiene uno.
+- Detalles gráficos sobrios: separadores con trazo doble fino, encabezados de unidad con borde marrón. Nada de degradados ni sombras blandas.
+- Contraste: texto sobre marrón ≥ 4,5:1; marcas de dominio y bordes ≥ 3:1 contra la superficie (no texto). Extender test/tema.test.ts y test/tema-colores.test.ts.
+
+=== Etapa 5 · Pestañas (NavegacionInferior.tsx, estilos.css) ===
+- Pestaña activa: fondo --marron (o --acento si da mejor contraste, elegí y anotalo), texto --marron-texto, en negrita. Inactivas: texto suave, separador fino entre pestañas, borde superior de la barra más marcado (--trazo-fuerte).
+- Mantener aria-current y el toque mínimo. Test de que la activa se distingue.
+
+=== Etapa 6 · Docs ===
+- docs/CONTEXT.md: reemplazar "árbol con ramas por dominio" por el camino único; agregar capacidades, unidades, dificultad/utilidad, colores por dominio como detalle y pestañas. Fecha 2026-11-26.
+- docs/MEMORY.md: Estado actual, Decisiones provisorias (las de arriba + las que tomes), Abiertos (nivel por dominio/capacidad, cofres, criterio de unidades, fórmula final de XP, interfaz tipo Clash of Clans para más adelante), y una sección "Esquemas descartados" con: 9 dominios sin agrupar, una columna por dominio con cruces, y el layout anterior (capa = profundidad, franja de columnas por dominio). Línea en la bitácora. Marcar el punto 6 de revisión-mvp.md como resuelto por esta orden.
+- Agregar esta orden como "15" al final de docs/ordenes-claude-code.md.
+
+=== Etapa 7 · Ejecutar para probar ===
+- npm install, npm test, npm run typecheck, compilar el catálogo (cd packages/catalogo && npm run compilar) y npm run build en packages/app: todo en verde.
+- Levantar la app para que el autor la pruebe: cd packages/app && npm run dev -- --host. Pasame la URL local y la de red (para abrirla desde el celular en el mismo wifi).
+- Recorré vos el camino a 390 px de ancho: ramificación, unión, nodos bloqueados por delante, zoom, plegar secciones, pestaña activa, en modo claro y oscuro. Si podés, sacá capturas.
+- Al final: resumen corto de qué cambió, decisiones provisorias nuevas y qué quedó pendiente. No hagas push.
+```

@@ -1,7 +1,8 @@
 # Revisión del MVP
 
 Orden 12. Hecha el 2026-11-18. Los puntos 1 a 5, 7 a 11 y 13 se corrigieron el 2026-11-19, con
-tests donde correspondía. El 6 espera una decisión del autor. El 12 queda anotado, sin corregir.
+tests donde correspondía. El 6 se corrigió con la orden 15 (2026-11-26). El 12 queda anotado,
+sin corregir.
 
 ## Lo que está en verde
 
@@ -62,13 +63,17 @@ Safari los datos se borran tras 7 días sin uso. Debería poder verse también d
 **Corregido.** El aviso se sacó a `src/InstalacionIOS.tsx` (`<AvisoInstalacion />`) y se usa tanto en
 el cierre del onboarding como en Perfil. Test en `test/perfil.test.tsx`.
 
-### 6. El camino ya no entra en una pantalla de celular — Espera decisión del autor
+### 6. El camino ya no entra en una pantalla de celular — Corregido (orden 15)
 
 Con los 3 dominios del MVP mide 520 px de ancho: en 390 px hay scroll horizontal. Con los 9
 dominios de la spec va a ser bastante peor. Hay que decidir: navegación por dominio, zoom, o
 columnas más angostas.
 
-Sin cambios: el autor todavía no eligió un camino.
+**Corregido.** El autor eligió un camino único serpenteante (como Duolingo), sin franjas por
+dominio: cada fila tiene como máximo 3 nodos centrados en un ancho fijo de 390 px, con zoom
+(pellizco y botones, 50% a 150%) para quien quiera ver más de una vez. El dominio queda como
+color de detalle en el nodo, no como columna. Detalle en `docs/MEMORY.md`, bitácora del
+2026-11-26.
 
 ### 7. El camino salta al fondo cada vez que se entra — Corregido
 
