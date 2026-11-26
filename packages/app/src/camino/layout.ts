@@ -1,126 +1,186 @@
-import type { Dominio, DominioId, Logro, LogroId } from "@preparados/dominio";
+import type { Catalogo, CapacidadId, DominioId, Logro, LogroId, UnidadId } from "@preparados/dominio";
 
 /**
- * Layout del árbol del camino. Función pura: entra el catálogo, sale una grilla de celdas.
+ * Layout del camino único. Función pura: entra el catálogo, sale una grilla por secciones.
  * La pantalla solo multiplica por el tamaño de celda, así que esto se puede probar sin navegador.
  *
  * Solo entran los logros de habilidad: el equipo se cumple con el inventario y vive en Inventario.
+ *
+ * Una capacidad agrupa dominios y es una sección del camino. Dentro de una sección, las unidades
+ * del catálogo (2 o 3 logros con encabezado) se recorren en su orden; un logro sin unidad asignada
+ * cae en un cajón "sin unidad" al final de su sección, para no perder datos de un catálogo
+ * incompleto.
  */
 
 export interface NodoCamino {
   logro: Logro;
-  /** 1 = base del árbol. Se dibuja de abajo hacia arriba. */
-  capa: number;
-  /** Columna de la grilla, 0 = izquierda. */
-  columna: number;
+  seccion: CapacidadId;
+  unidad: UnidadId;
+  /** Fila dentro de su unidad, 1 = primera. */
+  fila: number;
+  /** Slot dentro de la fila: 0 = izquierda, 1 = centro, 2 = derecha. */
+  columna: 0 | 1 | 2;
 }
 
-/** Una rama del árbol: va del prerrequisito al logro que habilita. */
+/** Una rama del camino: va del prerrequisito al logro que habilita, aunque cruce unidad o dominio. */
 export interface AristaCamino {
   desde: LogroId;
   hasta: LogroId;
 }
 
-/** Las columnas que ocupa un dominio: todas sus ramas quedan juntas. */
-export interface RamaCamino {
-  dominio: DominioId;
-  desde: number;
-  hasta: number;
+export interface UnidadCamino {
+  id: UnidadId;
+  titulo: string;
+  /** 1-based dentro de su sección. */
+  numero: number;
+  /** Dominios presentes en la unidad, en el orden en que aparecen: para los chips de color. */
+  dominios: DominioId[];
+  /** Cantidad de filas de nodos, después de partir las que superan el máximo por fila. */
+  filas: number;
+}
+
+export interface SeccionCamino {
+  capacidad: CapacidadId;
+  titulo: string;
+  unidades: UnidadCamino[];
 }
 
 export interface Camino {
+  secciones: SeccionCamino[];
   nodos: NodoCamino[];
   aristas: AristaCamino[];
-  ramas: RamaCamino[];
-  /** Tamaño de la grilla, en celdas. */
-  columnas: number;
-  capas: number;
 }
 
-/** Columnas de aire entre las ramas de dos dominios. */
-const SEPARACION = 1;
+type CatalogoCamino = Pick<Catalogo, "capacidades" | "dominios" | "unidades" | "logros">;
 
-export function calcularCamino(logros: Logro[], dominios: Dominio[]): Camino {
-  const habilidades = logros.filter((l) => l.tipo === "habilidad");
+/** Más nodos que esto en una fila, a 390 px de ancho, y se parte en filas consecutivas. */
+const MAX_POR_FILA = 3;
+/** Filas de un solo nodo: se desplazan en zigzag, izquierda/centro/derecha/centro… */
+const ZIGZAG: Array<0 | 1 | 2> = [0, 1, 2, 1];
+
+interface Bucket {
+  id: UnidadId;
+  titulo: string;
+  logros: Logro[];
+}
+
+export function calcularCamino(catalogo: CatalogoCamino): Camino {
+  const habilidades = catalogo.logros.filter((l) => l.tipo === "habilidad");
+  if (habilidades.length === 0) return { secciones: [], nodos: [], aristas: [] };
+
   const porId = new Map(habilidades.map((l) => [l.id, l]));
-  if (habilidades.length === 0) return { nodos: [], aristas: [], ramas: [], columnas: 0, capas: 0 };
-
-  // Prerrequisitos que están en el árbol. Los de equipo condicionan el estado, pero no se dibujan.
-  const padres = new Map<LogroId, LogroId[]>(
-    habilidades.map((l) => [l.id, l.prerrequisitos.filter((p) => porId.has(p))]),
-  );
-
-  // Capa: nunca por debajo de la profundidad del catálogo ni de la de sus prerrequisitos.
-  const capas = new Map<LogroId, number>();
-  const capaDe = (id: LogroId, enCamino: Set<LogroId>): number => {
-    const memo = capas.get(id);
-    if (memo !== undefined) return memo;
-    // El catálogo se valida sin ciclos; por las dudas, un ciclo no cuelga el layout.
-    if (enCamino.has(id)) return 1;
-    enCamino.add(id);
-    const logro = porId.get(id);
-    const desdeArriba = (padres.get(id) ?? []).map((p) => capaDe(p, enCamino) + 1);
-    const capa = Math.max(1, logro?.profundidad ?? 1, ...desdeArriba);
-    enCamino.delete(id);
-    capas.set(id, capa);
-    return capa;
-  };
-  for (const l of habilidades) capaDe(l.id, new Set());
-
-  const altura = Math.max(...habilidades.map((l) => capas.get(l.id) ?? 1));
-
-  // Ancho de cada rama: lo más ancho que se pone ese dominio en una misma capa.
-  const orden = new Map(dominios.map((d, i) => [d.id, d.orden ?? i]));
-  const presentes = [...new Set(habilidades.map((l) => l.dominio))].sort(
-    (a, b) => (orden.get(a) ?? Number.MAX_SAFE_INTEGER) - (orden.get(b) ?? Number.MAX_SAFE_INTEGER),
-  );
-  const ramas: RamaCamino[] = [];
-  let inicio = 0;
-  for (const dominio of presentes) {
-    let ancho = 1;
-    for (let capa = 1; capa <= altura; capa++) {
-      const cuantos = habilidades.filter((l) => l.dominio === dominio && capas.get(l.id) === capa).length;
-      ancho = Math.max(ancho, cuantos);
-    }
-    ramas.push({ dominio, desde: inicio, hasta: inicio + ancho - 1 });
-    inicio += ancho + SEPARACION;
-  }
-  const columnas = inicio - SEPARACION;
-
-  // Dentro de su rama, cada nodo busca quedar sobre sus prerrequisitos; el resto, centrado.
-  const indiceCatalogo = new Map(habilidades.map((l, i) => [l.id, i]));
-  const columnaDe = new Map<LogroId, number>();
-  const deseada = (id: LogroId): number | null => {
-    const arriba = (padres.get(id) ?? []).map((p) => columnaDe.get(p)).filter((c) => c !== undefined);
-    return arriba.length === 0 ? null : arriba.reduce((a, b) => a + b, 0) / arriba.length;
-  };
+  const dominioDe = new Map(catalogo.dominios.map((d) => [d.id, d]));
+  const indiceCatalogo = new Map(catalogo.logros.map((l, i) => [l.id, i]));
 
   const nodos: NodoCamino[] = [];
-  for (let capa = 1; capa <= altura; capa++) {
-    for (const rama of ramas) {
-      const enCelda = habilidades.filter((l) => l.dominio === rama.dominio && capas.get(l.id) === capa);
-      if (enCelda.length === 0) continue;
-      const ancho = rama.hasta - rama.desde + 1;
-      const desplazamiento = Math.floor((ancho - enCelda.length) / 2);
-      enCelda
-        .sort((a, b) => {
-          const da = deseada(a.id);
-          const db = deseada(b.id);
-          if (da !== db) return (da ?? Number.MAX_SAFE_INTEGER) - (db ?? Number.MAX_SAFE_INTEGER);
-          return (indiceCatalogo.get(a.id) ?? 0) - (indiceCatalogo.get(b.id) ?? 0);
-        })
-        .forEach((logro, i) => {
-          const columna = rama.desde + desplazamiento + i;
-          columnaDe.set(logro.id, columna);
-          nodos.push({ logro, capa, columna });
-        });
+  const secciones: SeccionCamino[] = [];
+  // Slot final de cada nodo ya colocado: lo usan los que vienen después para elegir su lugar.
+  const columnaDe = new Map<LogroId, 0 | 1 | 2>();
+  let zigzagIndex = 0;
+
+  for (const capacidad of catalogo.capacidades) {
+    const deLaCapacidad = habilidades.filter((l) => dominioDe.get(l.dominio)?.capacidad === capacidad.id);
+    if (deLaCapacidad.length === 0) continue;
+
+    const unidadesReales = catalogo.unidades
+      .filter((u) => u.capacidad === capacidad.id)
+      .sort((a, b) => a.orden - b.orden);
+    const idsUnidadesReales = new Set(unidadesReales.map((u) => u.id));
+
+    const buckets: Bucket[] = unidadesReales.map((u) => ({
+      id: u.id,
+      titulo: u.titulo,
+      logros: deLaCapacidad.filter((l) => l.unidad === u.id),
+    }));
+    const sinUnidad = deLaCapacidad.filter((l) => l.unidad === undefined || !idsUnidadesReales.has(l.unidad));
+    if (sinUnidad.length > 0) {
+      buckets.push({ id: `${capacidad.id}__sin-unidad`, titulo: capacidad.nombre, logros: sinUnidad });
     }
+
+    const unidadesCamino: UnidadCamino[] = [];
+
+    buckets.forEach((bucket, iBucket) => {
+      const idsBucket = new Set(bucket.logros.map((l) => l.id));
+      const enBucket = new Map(bucket.logros.map((l) => [l.id, l]));
+
+      // Fila local = 1 + la mayor fila de los prerrequisitos que están en la misma unidad.
+      const filaLocal = new Map<LogroId, number>();
+      const calcularFila = (id: LogroId, enCamino: Set<LogroId>): number => {
+        const memo = filaLocal.get(id);
+        if (memo !== undefined) return memo;
+        // El catálogo se valida sin ciclos; por las dudas, uno no cuelga el layout.
+        if (enCamino.has(id)) return 1;
+        enCamino.add(id);
+        const padres = (enBucket.get(id)?.prerrequisitos ?? []).filter((p) => idsBucket.has(p));
+        const fila = padres.length === 0 ? 1 : 1 + Math.max(...padres.map((p) => calcularFila(p, enCamino)));
+        enCamino.delete(id);
+        filaLocal.set(id, fila);
+        return fila;
+      };
+      for (const l of bucket.logros) calcularFila(l.id, new Set());
+
+      const porFilaLocal = new Map<number, Logro[]>();
+      for (const l of bucket.logros) {
+        const f = filaLocal.get(l.id) ?? 1;
+        porFilaLocal.set(f, [...(porFilaLocal.get(f) ?? []), l]);
+      }
+
+      let filaFinal = 0;
+      const dominiosBucket: DominioId[] = [];
+      for (const f of [...porFilaLocal.keys()].sort((a, b) => a - b)) {
+        const grupo = porFilaLocal.get(f) ?? [];
+        for (let i = 0; i < grupo.length; i += MAX_POR_FILA) {
+          filaFinal++;
+          const trozo = grupo.slice(i, i + MAX_POR_FILA);
+
+          // Cada nodo busca quedar cerca de sus prerrequisitos (de cualquier unidad); si no tiene
+          // ninguno ya colocado, el desempate es el orden del catálogo.
+          const deseada = (logro: Logro): number | null => {
+            const columnas = logro.prerrequisitos
+              .map((p) => columnaDe.get(p))
+              .filter((c): c is 0 | 1 | 2 => c !== undefined);
+            return columnas.length === 0 ? null : columnas.reduce((a: number, b) => a + b, 0) / columnas.length;
+          };
+          const ordenado = [...trozo].sort((a, b) => {
+            const da = deseada(a);
+            const db = deseada(b);
+            if (da !== db) return (da ?? Number.MAX_SAFE_INTEGER) - (db ?? Number.MAX_SAFE_INTEGER);
+            return (indiceCatalogo.get(a.id) ?? 0) - (indiceCatalogo.get(b.id) ?? 0);
+          });
+          const slots: Array<0 | 1 | 2> =
+            ordenado.length === 1
+              ? [ZIGZAG[zigzagIndex++ % ZIGZAG.length] as 0 | 1 | 2]
+              : ordenado.length === 2
+                ? [0, 2]
+                : [0, 1, 2];
+
+          ordenado.forEach((logro, i) => {
+            const columna = slots[i] ?? 0;
+            columnaDe.set(logro.id, columna);
+            nodos.push({ logro, seccion: capacidad.id, unidad: bucket.id, fila: filaFinal, columna });
+            if (!dominiosBucket.includes(logro.dominio)) dominiosBucket.push(logro.dominio);
+          });
+        }
+      }
+
+      unidadesCamino.push({
+        id: bucket.id,
+        titulo: bucket.titulo,
+        numero: iBucket + 1,
+        dominios: dominiosBucket,
+        filas: filaFinal,
+      });
+    });
+
+    secciones.push({ capacidad: capacidad.id, titulo: capacidad.nombre, unidades: unidadesCamino });
   }
 
   const aristas: AristaCamino[] = [];
   for (const l of habilidades) {
-    for (const p of padres.get(l.id) ?? []) aristas.push({ desde: p, hasta: l.id });
+    for (const p of l.prerrequisitos) {
+      if (porId.has(p)) aristas.push({ desde: p, hasta: l.id });
+    }
   }
 
-  return { nodos, aristas, ramas, columnas, capas: altura };
+  return { secciones, nodos, aristas };
 }

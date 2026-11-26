@@ -3,8 +3,9 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { montar, PERFIL } from "./ayuda";
 
 beforeAll(() => {
-  // jsdom no implementa scrollTo y la pantalla arranca abajo del árbol.
+  // jsdom no implementa scrollTo ni scrollIntoView.
   globalThis.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
 });
 
 afterEach(() => {
@@ -14,7 +15,7 @@ afterEach(() => {
 const nodo = (titulo: string) => screen.getByRole("button", { name: new RegExp(`^${titulo}\\.`) });
 
 describe("camino", () => {
-  it("muestra solo las habilidades, agrupadas por dominio", async () => {
+  it("muestra solo las habilidades, agrupadas por capacidad", async () => {
     globalThis.location.hash = "#/camino";
     await montar();
     await screen.findByRole("heading", { name: "Camino" });
@@ -23,16 +24,18 @@ describe("camino", () => {
     expect(screen.queryByRole("button", { name: /^Reserva de agua/ })).toBeNull();
     expect(nodo("Potabilizar agua \\(ejemplo\\)")).toBeTruthy();
 
-    const rotulos = [...document.querySelectorAll(".camino__rotulo")].map((r) => r.textContent);
-    expect(rotulos).toEqual(["Agua", "Comida", "Salud"]);
+    // La fixture no define unidades: cada capacidad cae en un cajón único, pero las secciones
+    // (Agua y Comida son "sustento"; Salud es "cuidado") se siguen viendo.
+    const secciones = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(secciones).toEqual(["Sustento", "Cuidado"]);
   });
 
-  it("cada nodo dice dominio, XP y estado", async () => {
+  it("cada nodo dice dominio y estado", async () => {
     globalThis.location.hash = "#/camino";
     await montar();
     await screen.findByRole("heading", { name: "Camino" });
     expect(nodo("Potabilizar agua \\(ejemplo\\)").getAttribute("aria-label")).toBe(
-      "Potabilizar agua (ejemplo). Agua, 10 XP, disponible.",
+      "Potabilizar agua (ejemplo). Agua, disponible.",
     );
   });
 
@@ -46,6 +49,41 @@ describe("camino", () => {
     const marcado = nodo("Potabilizar agua \\(ejemplo\\)");
     expect(marcado.className).toContain("camino-nodo--logrado");
     expect(marcado.getAttribute("aria-label")).toContain("logrado");
+  });
+
+  it("se puede plegar y desplegar una sección", async () => {
+    globalThis.location.hash = "#/camino";
+    await montar();
+    await screen.findByRole("heading", { name: "Camino" });
+    const encabezado = screen.getByRole("button", { name: /Sustento/ });
+    expect(encabezado.getAttribute("aria-expanded")).toBe("true");
+    expect(nodo("Potabilizar agua \\(ejemplo\\)")).toBeTruthy();
+
+    fireEvent.click(encabezado);
+    expect(encabezado.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("button", { name: /^Potabilizar agua/ })).toBeNull();
+
+    fireEvent.click(encabezado);
+    expect(encabezado.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("tiene botones de zoom accesibles, con tope en 50% y 150%", async () => {
+    globalThis.location.hash = "#/camino";
+    await montar();
+    await screen.findByRole("heading", { name: "Camino" });
+    const acercar = screen.getByRole("button", { name: "Acercar" });
+    const alejar = screen.getByRole("button", { name: "Alejar" });
+    const restablecer = screen.getByRole("button", { name: "Restablecer el zoom" });
+    expect(restablecer.textContent).toBe("100%");
+
+    for (let i = 0; i < 10; i++) fireEvent.click(acercar);
+    expect(restablecer.textContent).toBe("150%");
+
+    for (let i = 0; i < 20; i++) fireEvent.click(alejar);
+    expect(restablecer.textContent).toBe("50%");
+
+    fireEvent.click(restablecer);
+    expect(restablecer.textContent).toBe("100%");
   });
 
   it("tocar un nodo abre el detalle del logro", async () => {
@@ -63,7 +101,7 @@ describe("camino", () => {
     expect(await screen.findByRole("heading", { name: "Camino" })).toBeTruthy();
   });
 
-  it("al volver del detalle de un logro, recuerda dónde estaba en vez de saltar al fondo", async () => {
+  it("al volver del detalle de un logro, recuerda dónde estaba en vez de saltar al próximo disponible", async () => {
     const llamadas: number[] = [];
     globalThis.scrollTo = ((opciones?: ScrollToOptions) => llamadas.push(opciones?.top ?? 0)) as typeof scrollTo;
 
@@ -71,7 +109,7 @@ describe("camino", () => {
     await montar();
     await screen.findByRole("heading", { name: "Camino" });
 
-    // El usuario se mueve por el árbol antes de tocar un logro.
+    // El usuario se mueve por el camino antes de tocar un logro.
     Object.defineProperty(globalThis, "scrollY", { value: 350, configurable: true });
     globalThis.dispatchEvent(new Event("scroll"));
 

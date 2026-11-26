@@ -385,7 +385,14 @@ p {
   color: var(--apagado);
 }
 
-/* Camino: árbol de habilidades, se recorre de abajo hacia arriba */
+/* Camino: un solo recorrido, de arriba hacia abajo, con secciones por capacidad */
+
+.camino-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+}
 
 .camino {
   overflow-x: auto;
@@ -393,7 +400,31 @@ p {
   padding: 0 var(--esp-4);
 }
 
-.camino__lienzo {
+.camino__zoom-lienzo {
+  transform-origin: top center;
+  transition: transform 150ms ease;
+}
+
+.camino-seccion {
+  display: flex;
+  flex-direction: column;
+}
+
+.camino-seccion__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--toque-minimo);
+  padding: var(--esp-3) 0;
+  background: none;
+  border: 0;
+  border-top: var(--trazo-fuerte) solid var(--borde);
+  color: var(--texto);
+  cursor: pointer;
+  text-align: left;
+}
+
+.camino-seccion__lienzo {
   position: relative;
   margin: 0 auto;
 }
@@ -405,20 +436,50 @@ p {
 
 .camino__rama {
   fill: none;
-  stroke: var(--borde);
+  stroke: var(--borde-suave);
   stroke-width: 6;
   stroke-linecap: round;
+  stroke-dasharray: 2 10;
 }
 
 .camino__rama--recorrida {
   stroke: var(--acento);
+  stroke-dasharray: none;
 }
 
-.camino__rotulo {
+/* Encabezado de unidad: estilo Duolingo, en marrón, con los chips de dominio. */
+.camino-unidad__encabezado {
   position: absolute;
-  text-align: center;
-  padding-top: var(--esp-2);
-  border-top: var(--trazo) solid var(--borde-suave);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-2) var(--esp-3);
+  background: var(--marron);
+  color: var(--marron-texto);
+  border: var(--trazo) solid var(--marron);
+}
+
+.camino-unidad__numero {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-rotulo);
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.camino-unidad__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-sm);
+}
+
+.camino-unidad__chip {
+  font-size: var(--texto-xs);
+  padding: 0 var(--esp-2);
+  border: var(--trazo) solid var(--color-dominio, var(--borde));
+  border-radius: var(--radio-redondo);
+  color: var(--marron-texto);
 }
 
 .camino-nodo {
@@ -442,7 +503,7 @@ p {
   align-items: center;
   justify-content: center;
   border-radius: var(--radio-redondo);
-  border: var(--trazo-fuerte) solid var(--borde);
+  border: var(--trazo-fuerte) solid var(--color-dominio, var(--borde));
   background: var(--superficie);
   font-family: var(--fuente-titulo);
   font-size: var(--texto-sm);
@@ -457,6 +518,16 @@ p {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.camino-nodo__empieza {
+  position: absolute;
+  top: -1.4rem;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--espaciado-rotulo);
+  text-transform: uppercase;
+  color: var(--acento);
+  font-weight: 700;
 }
 
 .camino-nodo--logrado .camino-nodo__marca {
