@@ -130,7 +130,7 @@ p {
   max-width: var(--ancho-app);
   margin: 0 auto;
   background: var(--superficie);
-  border-top: var(--trazo) solid var(--borde);
+  border-top: var(--trazo-fuerte) solid var(--borde);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -147,9 +147,17 @@ p {
   text-transform: uppercase;
 }
 
+.tab:not(:last-child) {
+  border-right: var(--trazo) solid var(--borde-suave);
+}
+
+/* La activa se nota por color de fondo y texto, no solo por un trazo. --acento da mejor
+   contraste con su texto que --marron, así que gana la pestaña activa; --marron queda para los
+   encabezados de unidad del camino. */
 .tab[aria-current="page"] {
-  color: var(--acento);
-  box-shadow: inset 0 var(--trazo-fuerte) 0 var(--acento);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-weight: 700;
 }
 
 /* Botones */
