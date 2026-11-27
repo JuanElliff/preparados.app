@@ -466,9 +466,9 @@ p {
   stroke-dasharray: none;
 }
 
-/* Encabezado de unidad: estilo Duolingo, en marrón, con los chips de dominio. Alto fijo
-   (ver ALTO_ENCABEZADO en Camino.tsx): dos líneas, títulos y chips, sin que el contenido
-   lo empuje más allá de lo que el layout reservó para los nodos de abajo. */
+/* Encabezado de unidad: una tarjeta liviana con un borde lateral en marrón, no un bloque sólido
+   que tape el camino. Alto fijo (ver ALTO_ENCABEZADO en Camino.tsx): dos líneas, títulos y chips,
+   sin que el contenido lo empuje más allá de lo que el layout reservó para los nodos de abajo. */
 .camino-unidad__encabezado {
   position: absolute;
   left: 0;
@@ -478,9 +478,10 @@ p {
   justify-content: center;
   gap: var(--esp-1);
   padding: var(--esp-2) var(--esp-3);
-  background: var(--marron);
-  color: var(--marron-texto);
-  border: var(--trazo) solid var(--marron);
+  background: var(--superficie-alta);
+  border-left: 4px solid var(--marron);
+  border-bottom: var(--trazo) solid var(--borde-suave);
+  color: var(--texto);
   overflow: hidden;
 }
 
@@ -496,12 +497,14 @@ p {
   font-size: var(--texto-xs);
   letter-spacing: var(--espaciado-rotulo);
   text-transform: uppercase;
-  opacity: 0.85;
+  color: var(--marron);
+  font-weight: 700;
 }
 
 .camino-unidad__titulo {
   font-family: var(--fuente-titulo);
   font-size: var(--texto-sm);
+  color: var(--texto);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

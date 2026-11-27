@@ -75,9 +75,8 @@
   --error: #8c2f20;
   --exito: #3c5120;
   --foco: #41491f;
-  /* Marrón: encabezados de unidad del camino. Solo fondo de un bloque chico, nunca color grande. */
+  /* Marrón: acento de los encabezados de unidad del camino (borde y texto, no un fondo sólido). */
   --marron: #6b4423;
-  --marron-texto: #f1ecd9;
   /* Color por dominio: un detalle (borde, marca, chip), nunca relleno ni fondo grande. */
   --dominio-agua: #3d6b7a;
   --dominio-comida: #8a5a2b;
@@ -104,8 +103,7 @@
     --error: #e59078;
     --exito: #a3b86f;
     --foco: #c8b98c;
-    --marron: #5a4326;
-    --marron-texto: #eceae2;
+    --marron: #b98a52;
     --dominio-agua: #7ea8b5;
     --dominio-comida: #c99a5f;
     --dominio-salud: #c97d7d;
@@ -129,8 +127,7 @@
   --error: #e59078;
   --exito: #a3b86f;
   --foco: #c8b98c;
-  --marron: #5a4326;
-  --marron-texto: #eceae2;
+  --marron: #b98a52;
   --dominio-agua: #7ea8b5;
   --dominio-comida: #c99a5f;
   --dominio-salud: #c97d7d;

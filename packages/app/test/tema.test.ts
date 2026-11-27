@@ -48,7 +48,7 @@ const PARES: Array<[string, string]> = [
   ["--exito", "--fondo"],
   ["--exito", "--superficie"],
   ["--acento-texto", "--acento"],
-  ["--marron-texto", "--marron"],
+  ["--marron", "--superficie-alta"],
 ];
 
 /** Marcas de dominio (no texto): el mínimo de la spec para contraste no textual es 3:1. */
