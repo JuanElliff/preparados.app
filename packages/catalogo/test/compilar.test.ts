@@ -18,10 +18,10 @@ describe("compilarCatalogo", () => {
     const { catalogo, errores } = compilarCatalogo(CONTENIDO);
     expect(errores).toEqual([]);
     expect(catalogo.dominios.map((d) => d.id)).toEqual(["agua", "comida", "salud"]);
-    expect(catalogo.logros).toHaveLength(11);
+    expect(catalogo.logros).toHaveLength(23);
     expect(catalogo.biblioteca).toHaveLength(3);
     expect(catalogo.capacidades.map((c) => c.id)).toEqual(["sustento", "abrigo-energia", "cuidado", "orientacion"]);
-    expect(catalogo.unidades).toHaveLength(4);
+    expect(catalogo.unidades).toHaveLength(8);
   });
 
   it("arma el cuestionario con id q-<logro>", () => {

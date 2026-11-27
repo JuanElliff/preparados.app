@@ -9,6 +9,14 @@
   capacidad: sustento
   titulo: Primeros pasos (ejemplo)
   orden: 2
+- id: sustento-intermedio
+  capacidad: sustento
+  titulo: A mitad de camino (ejemplo)
+  orden: 3
+- id: sustento-avanzado
+  capacidad: sustento
+  titulo: Un paso más (ejemplo)
+  orden: 4
 - id: cuidado-conocimientos-basicos
   capacidad: cuidado
   titulo: Conocimientos básicos (ejemplo)
@@ -17,3 +25,11 @@
   capacidad: cuidado
   titulo: Profundizando (ejemplo)
   orden: 2
+- id: cuidado-intermedio
+  capacidad: cuidado
+  titulo: A mitad de camino (ejemplo)
+  orden: 3
+- id: cuidado-avanzado
+  capacidad: cuidado
+  titulo: Un paso más (ejemplo)
+  orden: 4
