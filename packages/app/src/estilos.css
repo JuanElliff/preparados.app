@@ -135,11 +135,14 @@ p {
 }
 
 .tab {
+  position: relative;
   flex: 1;
   min-height: var(--alto-nav);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.2rem;
   color: var(--texto-suave);
   text-decoration: none;
   font-size: var(--texto-xs);
@@ -151,13 +154,28 @@ p {
   border-right: var(--trazo) solid var(--borde-suave);
 }
 
-/* La activa se nota por color de fondo y texto, no solo por un trazo. --acento da mejor
-   contraste con su texto que --marron, así que gana la pestaña activa; --marron queda para los
-   encabezados de unidad del camino. */
+/* Barrita arriba de la pestaña activa: un indicador, no un bloque de fondo de borde a borde. */
+.tab__indicador {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.75rem;
+  height: 3px;
+  border-radius: var(--radio-redondo);
+  background: transparent;
+}
+
+/* La activa se nota por color de ícono/texto y la barrita de arriba, no por un fondo sólido.
+   --acento da mejor contraste con su texto que --marron (ver test/tema.test.ts), así que gana
+   acá también; --marron queda para los encabezados de unidad del camino. */
 .tab[aria-current="page"] {
-  background: var(--acento);
-  color: var(--acento-texto);
+  color: var(--acento);
   font-weight: 700;
+}
+
+.tab[aria-current="page"] .tab__indicador {
+  background: var(--acento);
 }
 
 /* Botones */

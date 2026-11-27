@@ -12,15 +12,19 @@ function bloque(selector: string): string {
 }
 
 describe("pestaña activa", () => {
-  it("se distingue de las inactivas por fondo, texto y peso, no solo por un trazo", () => {
+  it("se distingue por color e indicador, no por un bloque de fondo sólido", () => {
     const inactiva = bloque(".tab");
     const activa = bloque('.tab[aria-current="page"]');
-    expect(activa).toMatch(/background:\s*var\(--acento\)/);
-    expect(activa).toMatch(/color:\s*var\(--acento-texto\)/);
+    expect(activa).toMatch(/color:\s*var\(--acento\)/);
     expect(activa).toMatch(/font-weight:\s*700/);
-    // La inactiva no repite ninguno de esos tres valores: así se puede notar la diferencia.
-    expect(inactiva).not.toMatch(/background:\s*var\(--acento\)/);
+    // Ya no hay un bloque de fondo de borde a borde: solo color de ícono/texto y la barrita.
+    expect(activa).not.toMatch(/background:\s*var\(--acento\)/);
+    expect(inactiva).not.toMatch(/color:\s*var\(--acento\)/);
     expect(inactiva).toMatch(/color:\s*var\(--texto-suave\)/);
+
+    const indicadorActivo = bloque('.tab[aria-current="page"] .tab__indicador');
+    expect(indicadorActivo).toMatch(/background:\s*var\(--acento\)/);
+    expect(bloque(".tab__indicador")).toMatch(/background:\s*transparent/);
   });
 
   it("la barra inferior tiene un trazo superior marcado y separadores finos entre pestañas", () => {
